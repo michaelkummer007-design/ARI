@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>מטה המאבק בארי קובו באקשי</title>
+    <title>ANTI-ARI: המטה המרכזי למאבק בארי קובו באקשי</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@200;400;700;800&family=Heebo:wght@900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@200;400;700;800&family=Heebo:wght@900&family=IBM+Plex+Sans+Hebrew:wght@100;400;700&display=swap');
         
         :root {
             --primary: #ff0000;
-            --bg-dark: #050505;
-            --card-bg: #0f0f0f;
+            --accent: #7f0000;
+            --bg-dark: #020202;
+            --card-bg: #0a0a0a;
+            --danger: #ff4444;
         }
 
         body {
@@ -20,255 +22,454 @@
             background-color: var(--bg-dark);
             color: #ffffff;
             scroll-behavior: smooth;
+            overflow-x: hidden;
         }
 
         .heebo { font-family: 'Heebo', sans-serif; }
+        .ibm { font-family: 'IBM Plex Sans Hebrew', sans-serif; }
 
-        .red-glow {
-            text-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #330000; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff0000; }
+
+        /* Effects */
+        .red-glow { text-shadow: 0 0 15px rgba(255, 0, 0, 0.8), 0 0 30px rgba(255, 0, 0, 0.4); }
+        .glass { background: rgba(15, 15, 15, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 0, 0, 0.1); }
+        .border-red-subtle { border: 1px solid rgba(255, 0, 0, 0.2); }
+        
+        .page-transition { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .rage-pulse { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.8; } 100% { transform: scale(1); opacity: 1; } }
+
+        .scrolling-text { white-space: nowrap; animation: scroll 20s linear infinite; }
+        @keyframes scroll { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+        .admin-locked { position: relative; overflow: hidden; }
+        .admin-locked::after { content: 'LOCKED'; position: absolute; top: 10px; right: 10px; font-size: 10px; background: red; padding: 2px 5px; border-radius: 3px; }
+
+        .stat-card:hover .stat-icon { transform: rotate(15deg) scale(1.2); color: var(--primary); }
+        .stat-icon { transition: all 0.3s ease; }
+
+        /* Scanline Effect */
+        .scanlines { position: relative; overflow: hidden; }
+        .scanlines::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
         }
 
-        .nav-link.active {
-            color: var(--primary);
-            border-bottom: 2px solid var(--primary);
-        }
-
-        .glass-card {
-            background: rgba(20, 20, 20, 0.8);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-        }
-
-        .glass-card:hover {
-            border-color: rgba(255, 0, 0, 0.3);
-            transform: translateY(-5px);
-        }
-
-        /* סנכרון עם ה-Rage Meter */
-        .rage-bar {
-            transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        @keyframes pulse-red {
-            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(255, 0, 0, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
-        }
-
-        .btn-pulse {
-            animation: pulse-red 2s infinite;
-        }
+        .toxic-alert { background: repeating-linear-gradient(45deg, #000, #000 10px, #ff0000 10px, #ff0000 20px); color: white; font-weight: bold; }
     </style>
 </head>
-<body class="min-h-screen">
+<body class="scanlines">
+
+    <!-- TOP MARQUEE -->
+    <div class="w-full bg-red-600 text-black font-black py-1 overflow-hidden sticky top-0 z-[100] text-xs uppercase">
+        <div class="scrolling-text">
+            התראה: ארי קובו באקשי נראה לאחרונה נדחף לשיחה בווטסאפ הקבוצתי • היזהרו מהזמנות עצמיות • ארי לא רץ, הוא זורק • מדד השנאה בשיא של כל הזמנים • אל תתנו לו את הכתובת שלכם • 
+        </div>
+    </div>
 
     <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-50 glass-card px-6 py-4 flex justify-between items-center">
-        <div class="text-2xl font-black text-red-600 heebo tracking-tighter">ANTI-AKB</div>
-        <div class="hidden md:flex gap-8 font-bold uppercase text-sm tracking-widest">
-            <button onclick="showPage('home')" class="nav-link transition-colors hover:text-red-500">בית</button>
-            <button onclick="showPage('shame')" class="nav-link transition-colors hover:text-red-500">היכל הבושה</button>
-            <button onclick="showPage('crimes')" class="nav-link transition-colors hover:text-red-500">יומן הפשעים</button>
-            <button onclick="showPage('community')" class="nav-link transition-colors hover:text-red-500">קהילה זועמת</button>
+    <nav class="sticky top-[24px] w-full z-50 glass px-8 py-4 flex justify-between items-center border-b border-red-900/40">
+        <div class="flex items-center gap-4">
+            <div class="text-3xl font-black text-red-600 heebo tracking-tighter italic">ANTI-ARI</div>
+            <div class="h-8 w-px bg-zinc-800"></div>
+            <div class="text-[10px] text-zinc-500 font-mono leading-none">
+                VER: 2.0.4-EVIL<br>STATUS: ACTIVE_HATE
+            </div>
         </div>
-        <div>
-            <span class="bg-red-600 text-xs font-bold px-2 py-1 rounded">LIVE UPDATES</span>
+        <div class="hidden lg:flex gap-10 font-bold uppercase text-xs tracking-[0.2em]">
+            <button onclick="showPage('home')" class="nav-btn transition-all hover:text-red-500 hover:red-glow">ראשי</button>
+            <button onclick="showPage('crimes')" class="nav-btn transition-all hover:text-red-500 hover:red-glow">ארכיון פשעים</button>
+            <button onclick="showPage('intruder')" class="nav-btn transition-all hover:text-red-500 hover:red-glow">מפת הפולש</button>
+            <button onclick="showPage('chat')" class="nav-btn transition-all hover:text-red-500 hover:red-glow">שיחות שנדפקו</button>
+            <button onclick="showPage('admin')" class="nav-btn text-red-600 border border-red-600 px-3 py-1 rounded hover:bg-red-600 hover:text-white transition-all">אדמין</button>
+        </div>
+        <div class="flex items-center gap-4">
+            <div id="liveTime" class="font-mono text-zinc-500 text-xs hidden md:block"></div>
+            <div class="bg-red-600 h-2 w-2 rounded-full animate-pulse"></div>
         </div>
     </nav>
 
-    <!-- App Container -->
-    <div id="app" class="pt-24 pb-12">
+    <div id="app" class="min-h-screen">
         
         <!-- PAGE: HOME -->
-        <section id="page-home" class="page-content px-6 max-w-7xl mx-auto">
-            <div class="flex flex-col items-center text-center mb-16">
-                <h1 class="text-7xl md:text-9xl font-black heebo mb-4 italic uppercase tracking-tighter red-glow">
-                    ארי קובו באקשי
+        <section id="page-home" class="page-content page-transition pt-16 px-6 max-w-7xl mx-auto">
+            <div class="flex flex-col items-center text-center mb-24">
+                <div class="inline-block px-4 py-1 bg-red-900/30 border border-red-600 text-red-500 text-xs font-bold rounded-full mb-6 tracking-widest uppercase">
+                    Public Enemy No. 1
+                </div>
+                <h1 class="text-7xl md:text-9xl font-black heebo mb-6 italic uppercase tracking-tighter red-glow leading-none">
+                    ARI KUBO<br><span class="text-zinc-800">BAKSHI</span>
                 </h1>
-                <p class="text-xl md:text-3xl text-zinc-500 max-w-3xl font-light">
-                    זה לא אתר, זו הצהרה. האדם שגורם להמתנה בתור להרגיש כמו נצח.
+                <p class="text-xl md:text-2xl text-zinc-400 max-w-2xl font-light ibm leading-relaxed">
+                    הוא לא מוזמן, אבל הוא שם. הוא לא רץ, הוא "זורק". הוא לא חבר, הוא תקלה במערכת החברתית. 
                 </p>
-            </div>
-
-            <!-- Dashboard Style Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Rage Meter Card -->
-                <div class="glass-card p-8 rounded-3xl col-span-1 md:col-span-2">
-                    <div class="flex justify-between items-end mb-6">
-                        <h3 class="text-2xl font-bold">רמת העצבים הכללית</h3>
-                        <span id="ragePercent" class="text-4xl font-black text-red-500">88%</span>
-                    </div>
-                    <div class="w-full bg-zinc-800 h-6 rounded-full overflow-hidden mb-8">
-                        <div id="rageBar" class="rage-bar h-full bg-red-600" style="width: 88%"></div>
-                    </div>
-                    <div class="flex gap-4">
-                        <button onclick="updateRage(5)" class="flex-1 bg-red-600 hover:bg-red-700 py-4 rounded-xl font-bold btn-pulse transition-all">
-                            אני עצבני עכשיו!
-                        </button>
-                        <button onclick="updateRage(-2)" class="flex-1 border border-zinc-700 hover:bg-zinc-800 py-4 rounded-xl font-bold transition-all">
-                            נרגעתי קצת (לא באמת)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Quick Stats -->
-                <div class="glass-card p-8 rounded-3xl flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-xl font-bold mb-4 italic">סטטיסטיקת ארי:</h3>
-                        <div class="space-y-4">
-                            <div class="flex justify-between border-b border-zinc-800 pb-2">
-                                <span class="text-zinc-500">פעמים שאיחר:</span>
-                                <span class="font-bold">∞</span>
-                            </div>
-                            <div class="flex justify-between border-b border-zinc-800 pb-2">
-                                <span class="text-zinc-500">תירוצים גרועים:</span>
-                                <span class="font-bold">14,202</span>
-                            </div>
-                            <div class="flex justify-between border-b border-zinc-800 pb-2">
-                                <span class="text-zinc-500">רמת כריזמה:</span>
-                                <span class="font-bold text-red-500">-12</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-8 p-4 bg-red-900/20 border border-red-900/50 rounded-xl text-center italic text-sm">
-                        "ארי קובו באקשי הוא הסיבה שחייזרים לא מבקרים אותנו"
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PAGE: SHAME HALL (Hidden by default) -->
-        <section id="page-shame" class="page-content hidden px-6 max-w-7xl mx-auto">
-            <h2 class="text-5xl font-black mb-12 italic underline decoration-red-600">היכל הבושה</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Shame Item 1 -->
-                <div class="glass-card rounded-2xl overflow-hidden group">
-                    <div class="h-48 bg-zinc-800 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
-                        🙄
-                    </div>
-                    <div class="p-6">
-                        <h4 class="text-xl font-bold mb-2 text-red-500">תקרית ה"שכחתי ארנק"</h4>
-                        <p class="text-zinc-400 text-sm">קרה כבר 47 פעמים. תמיד כשמגיע החשבון. פשוט מדהים.</p>
-                    </div>
-                </div>
-                <!-- Shame Item 2 -->
-                <div class="glass-card rounded-2xl overflow-hidden group">
-                    <div class="h-48 bg-zinc-800 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
-                        🚗
-                    </div>
-                    <div class="p-6">
-                        <h4 class="text-xl font-bold mb-2 text-red-500">החניה הכפולה</h4>
-                        <p class="text-zinc-400 text-sm">ארי חונה תמיד על שתי חניות, אחת מהן של נכים, והשנייה של אמבולנס.</p>
-                    </div>
-                </div>
-                <!-- Shame Item 3 -->
-                <div class="glass-card rounded-2xl overflow-hidden group">
-                    <div class="h-48 bg-zinc-800 flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
-                        🍕
-                    </div>
-                    <div class="p-6">
-                        <h4 class="text-xl font-bold mb-2 text-red-500">טרור הפיצה</h4>
-                        <p class="text-zinc-400 text-sm">הוא אוכל רק את התוספות ומשאיר את הבצק היבש בקופסה.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PAGE: COMMUNITY (Comments) -->
-        <section id="page-community" class="page-content hidden px-6 max-w-4xl mx-auto">
-            <div class="glass-card p-10 rounded-3xl">
-                <h2 class="text-4xl font-bold mb-8">קיר הזעם הקהילתי</h2>
-                
-                <div id="commentList" class="space-y-6 mb-10 max-h-96 overflow-y-auto pr-4">
-                    <!-- Sample Comment -->
-                    <div class="border-r-4 border-red-600 bg-zinc-800/50 p-4 rounded-lg">
-                        <div class="flex justify-between mb-2">
-                            <span class="font-bold text-red-400">ישראלי עצבני 1</span>
-                            <span class="text-xs text-zinc-500">לפני 2 דקות</span>
-                        </div>
-                        <p class="text-sm">ראיתי את ארי היום בסופר, הוא פתח שקית במבה, אכל אחת והחזיר למדף. פושע!</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-col gap-4">
-                    <input id="userName" type="text" placeholder="הכינוי שלך..." class="bg-zinc-800 border-none rounded-xl p-4 focus:ring-2 focus:ring-red-600 outline-none">
-                    <textarea id="commentText" placeholder="ספר לנו מה ארי עולל לך היום..." class="bg-zinc-800 border-none rounded-xl p-4 h-32 focus:ring-2 focus:ring-red-600 outline-none"></textarea>
-                    <button onclick="addComment()" class="bg-red-600 hover:bg-red-700 py-4 rounded-xl font-black text-xl uppercase italic tracking-widest transition-all">
-                        פרסם זעם
+                <div class="mt-10 flex gap-4">
+                    <button onclick="showPage('crimes')" class="bg-red-600 hover:bg-red-700 px-10 py-4 rounded-full font-black text-lg transition-all transform hover:scale-105">
+                        למה לשנוא?
                     </button>
+                    <button onclick="updateRage(10)" class="glass hover:bg-white/10 px-10 py-4 rounded-full font-black text-lg transition-all">
+                        להעלות זעם
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-24">
+                <div class="glass p-8 rounded-3xl stat-card relative overflow-hidden">
+                    <i class="fas fa-running stat-icon absolute -right-4 -bottom-4 text-8xl text-white/5"></i>
+                    <h4 class="text-zinc-500 font-bold text-xs uppercase mb-2">סטטוס כושר</h4>
+                    <p class="text-3xl font-black text-red-500 italic">לא רץ, רק זורק</p>
+                </div>
+                <div class="glass p-8 rounded-3xl stat-card relative overflow-hidden">
+                    <i class="fas fa-door-open stat-icon absolute -right-4 -bottom-4 text-8xl text-white/5"></i>
+                    <h4 class="text-zinc-500 font-bold text-xs uppercase mb-2">פולשנות</h4>
+                    <p id="stat-intrude" class="text-4xl font-black italic">9.8/10</p>
+                </div>
+                <div class="glass p-8 rounded-3xl stat-card relative overflow-hidden">
+                    <i class="fas fa-comment-slash stat-icon absolute -right-4 -bottom-4 text-8xl text-white/5"></i>
+                    <h4 class="text-zinc-500 font-bold text-xs uppercase mb-2">הרס שיחות</h4>
+                    <p id="stat-chat" class="text-4xl font-black italic">100%</p>
+                </div>
+                <div class="glass p-8 rounded-3xl stat-card relative overflow-hidden">
+                    <i class="fas fa-skull stat-icon absolute -right-4 -bottom-4 text-8xl text-white/5"></i>
+                    <h4 class="text-zinc-500 font-bold text-xs uppercase mb-2">סיכוי לצאת ממנו</h4>
+                    <p class="text-4xl font-black text-red-600 italic">0.0%</p>
+                </div>
+            </div>
+
+            <!-- Main Hate Meter -->
+            <div class="glass p-12 rounded-[3rem] mb-24 border-red-900/50">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-12">
+                    <div class="flex-1 w-full">
+                        <div class="flex justify-between items-end mb-4">
+                            <h3 class="text-4xl font-black italic tracking-tighter">מדד הזעם הלאומי</h3>
+                            <span id="rageNum" class="text-6xl font-black text-red-600 red-glow">88%</span>
+                        </div>
+                        <div class="w-full bg-zinc-900 h-10 rounded-2xl p-2 border border-zinc-800">
+                            <div id="rageBar" class="h-full bg-gradient-to-l from-red-600 to-red-900 rounded-lg transition-all duration-1000 shadow-[0_0_20px_rgba(255,0,0,0.5)]" style="width: 88%"></div>
+                        </div>
+                        <p class="mt-6 text-zinc-500 font-bold italic uppercase tracking-widest text-sm">סטטוס נוכחי: <span id="rageStatusText" class="text-red-500">התפרצות וולקנית של שנאה</span></p>
+                    </div>
+                    <div class="flex-none">
+                        <button onclick="updateRage(1)" class="w-48 h-48 rounded-full bg-zinc-900 border-4 border-red-600 flex flex-col items-center justify-center hover:bg-red-600 transition-all group rage-pulse">
+                            <span class="text-5xl group-hover:scale-125 transition-transform">😡</span>
+                            <span class="text-xs font-black mt-2 group-hover:text-black">לחץ לשנוא</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: CRIMES ARCHIVE -->
+        <section id="page-crimes" class="page-content page-transition hidden px-6 max-w-7xl mx-auto pt-16">
+            <div class="text-center mb-16">
+                <h2 class="text-6xl font-black heebo italic text-red-600">ארכיון הפשעים החברתיים</h2>
+                <p class="text-zinc-500 mt-4 italic">כל הסיבות למה ארי קובו באקשי צריך לקבל צו הרחקה מהאנושות</p>
+            </div>
+            
+            <div id="crimesList" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Crime Card 1 -->
+                <div class="glass p-8 rounded-3xl border-r-8 border-red-600 hover:bg-zinc-900/50 transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-red-500 font-mono">#CRIME-001</span>
+                        <span class="bg-red-600/20 text-red-500 px-3 py-1 rounded text-xs font-bold">דרגת חומרה: גבוהה</span>
+                    </div>
+                    <h3 class="text-2xl font-black mb-4">הזמנה עצמית סדרתית</h3>
+                    <p class="text-zinc-400 leading-relaxed mb-6">
+                        ארי שומע על תוכניות דרך הקירות. אם יש מפגש של יותר משני אנשים, הוא יופיע שם עם חיוך ומבט של "לא ידעתי שאתם פה" למרות שהוא עקב אחריכם 4 קילומטר.
+                    </p>
+                    <div class="flex items-center gap-4 text-xs text-zinc-600">
+                        <span><i class="fas fa-clock ml-1"></i> נראה לאחרונה: אתמול בבר-מצווה של מישהו שהוא לא מכיר</span>
+                    </div>
+                </div>
+
+                <!-- Crime Card 2 -->
+                <div class="glass p-8 rounded-3xl border-r-8 border-red-600 hover:bg-zinc-900/50 transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-red-500 font-mono">#CRIME-002</span>
+                        <span class="bg-orange-600/20 text-orange-500 px-3 py-1 rounded text-xs font-bold">דרגת חומרה: בינונית</span>
+                    </div>
+                    <h3 class="text-2xl font-black mb-4">"אני לא רץ, אני זורק"</h3>
+                    <p class="text-zinc-400 leading-relaxed mb-6">
+                        בכל פעם שיש פעילות גופנית מינימלית, ארי מודיע חגיגית שהוא לא רץ. הוא פשוט זורק. מה הוא זורק? את האחריות שלו על כל דבר אחר.
+                    </p>
+                    <div class="flex items-center gap-4 text-xs text-zinc-600">
+                        <span><i class="fas fa-bolt ml-1"></i> מהירות מקסימלית: 0.2 קמ"ש</span>
+                    </div>
+                </div>
+
+                <!-- Crime Card 3 -->
+                <div class="glass p-8 rounded-3xl border-r-8 border-red-600 hover:bg-zinc-900/50 transition-all">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-red-500 font-mono">#CRIME-003</span>
+                        <span class="bg-red-600/20 text-red-500 px-3 py-1 rounded text-xs font-bold">דרגת חומרה: קריטית</span>
+                    </div>
+                    <h3 class="text-2xl font-black mb-4">הידחפות לשיחות ווטסאפ</h3>
+                    <p class="text-zinc-400 leading-relaxed mb-6">
+                        אתה מדבר עם חברה על משהו אישי? פתאום ארי נדחף עם הודעה: "חחחח נכון". מי שאל אותך ארי? איך אתה בכלל בקבוצה הזאת?
+                    </p>
+                    <div class="flex items-center gap-4 text-xs text-zinc-600">
+                        <span><i class="fas fa-mobile-alt ml-1"></i> הקלדה ממוצעת: 40 הודעות לדקה בלי קשר לנושא</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: INTRUDER MAP -->
+        <section id="page-intruder" class="page-content page-transition hidden px-6 max-w-7xl mx-auto pt-16">
+            <h2 class="text-5xl font-black mb-8 italic">מפת הפלישות של ארי</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 glass rounded-[2rem] h-[500px] relative overflow-hidden bg-zinc-900 flex items-center justify-center border-red-900/30">
+                    <div class="absolute inset-0 opacity-20 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+                    <div class="text-center z-10">
+                        <i class="fas fa-satellite-dish text-6xl text-red-600 mb-4 animate-pulse"></i>
+                        <p class="text-2xl font-bold italic">מאתר פולש בזמן אמת...</p>
+                        <p class="text-zinc-500 mt-2">ארי נמצא כרגע: בתוך המקרר שלכם (כנראה)</p>
+                    </div>
+                    <!-- Mock Map Hotspots -->
+                    <div class="absolute top-1/4 left-1/3 w-4 h-4 bg-red-600 rounded-full animate-ping"></div>
+                    <div class="absolute bottom-1/3 right-1/4 w-4 h-4 bg-red-600 rounded-full animate-ping"></div>
+                </div>
+                <div class="glass p-8 rounded-[2rem]">
+                    <h3 class="text-xl font-black mb-6 border-b border-zinc-800 pb-2 italic">מיקומי פלישה נפוצים:</h3>
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4">
+                            <div class="bg-red-600 p-2 rounded-lg"><i class="fas fa-home"></i></div>
+                            <div>
+                                <p class="font-bold">הבית שלך</p>
+                                <p class="text-xs text-zinc-500">הוא לא דופק, הוא פשוט בפנים.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="bg-red-600 p-2 rounded-lg"><i class="fas fa-utensils"></i></div>
+                            <div>
+                                <p class="font-bold">ארוחות ערב רומנטיות</p>
+                                <p class="text-xs text-zinc-500">הוא יתיישב וישאל "מה הזמנתם?"</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="bg-red-600 p-2 rounded-lg"><i class="fas fa-users"></i></div>
+                            <div>
+                                <p class="font-bold">פגישות עבודה סודיות</p>
+                                <p class="text-xs text-zinc-500">הוא תמיד ימצא דרך להציע רעיון גרוע.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: CHAT ARCHIVE -->
+        <section id="page-chat" class="page-content page-transition hidden px-6 max-w-4xl mx-auto pt-16">
+            <h2 class="text-5xl font-black mb-12 italic text-center">שיחות שארי הרס</h2>
+            <div class="space-y-8">
+                <!-- Chat Mockup -->
+                <div class="glass p-6 rounded-3xl border-l-4 border-zinc-700">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-zinc-800 rounded-full"></div>
+                        <div>
+                            <p class="font-bold text-sm">קבוצת "טיול לצפון 2024"</p>
+                            <p class="text-[10px] text-green-500">מחוברים: כולם חוץ מארי (או כך חשבנו)</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4 font-sans">
+                        <div class="bg-zinc-800 p-3 rounded-lg max-w-[80%] text-sm">
+                            יוסי: "אז קבענו ב-8 בתחנת דלק?"
+                        </div>
+                        <div class="bg-zinc-800 p-3 rounded-lg max-w-[80%] text-sm">
+                            דנה: "כן, אל תאחרו בבקשה."
+                        </div>
+                        <div class="bg-red-900/40 p-3 rounded-lg max-w-[80%] mr-auto text-sm border border-red-600">
+                            <p class="text-[10px] font-black text-red-500 mb-1">ארי קובו באקשי (נדחף):</p>
+                            "חחחחח אני בא גם! תביאו לי שקית במבה אני לא רץ אני זורק"
+                        </div>
+                        <div class="bg-zinc-800 p-3 rounded-lg max-w-[80%] text-sm italic text-zinc-500">
+                            *יוסי עזב את הקבוצה*
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE: ADMIN PANEL -->
+        <section id="page-admin" class="page-content page-transition hidden px-6 max-w-5xl mx-auto pt-16">
+            <div id="admin-login" class="glass p-12 rounded-[3rem] text-center max-w-md mx-auto">
+                <i class="fas fa-lock text-5xl mb-6 text-red-600"></i>
+                <h2 class="text-3xl font-black mb-6">פאנל ניהול שנאה</h2>
+                <input id="adminPass" type="password" placeholder="קוד סודי (1234)" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-4 text-center focus:ring-2 focus:ring-red-600 outline-none">
+                <button onclick="loginAdmin()" class="w-full bg-red-600 py-4 rounded-xl font-black hover:bg-red-700 transition-all">כניסה למערכת</button>
+            </div>
+
+            <div id="admin-dashboard" class="hidden">
+                <div class="flex justify-between items-center mb-12">
+                    <h2 class="text-5xl font-black italic">אדמין - שליטה מלאה</h2>
+                    <button onclick="logoutAdmin()" class="text-zinc-500 hover:text-white underline">התנתק</button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass p-8 rounded-3xl">
+                        <h3 class="text-xl font-bold mb-6">עריכת נתונים חיים</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-xs text-zinc-500 mb-2 uppercase">רמת פולשנות</label>
+                                <input id="edit-intrude" type="text" value="9.8/10" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-3">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-zinc-500 mb-2 uppercase">סטטוס זעם</label>
+                                <input id="edit-status" type="text" value="התפרצות וולקנית של שנאה" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-3">
+                            </div>
+                            <button onclick="saveAdminStats()" class="w-full bg-green-600 py-3 rounded-lg font-bold">שמור שינויים</button>
+                        </div>
+                    </div>
+
+                    <div class="glass p-8 rounded-3xl">
+                        <h3 class="text-xl font-bold mb-6">הוספת פשע חדש</h3>
+                        <div class="space-y-4">
+                            <input id="newCrimeTitle" type="text" placeholder="שם הפשע..." class="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-3">
+                            <textarea id="newCrimeBody" placeholder="תיאור המקרה המזעזע..." class="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-3 h-24"></textarea>
+                            <button onclick="addNewCrime()" class="w-full bg-red-600 py-3 rounded-lg font-bold">פרסם לאתר</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
     </div>
 
-    <!-- Footer -->
-    <footer class="mt-20 border-t border-zinc-900 py-12 text-center text-zinc-600 text-sm">
-        <p>&copy; 2024 האגודה למלחמה בנזקי ארי קובו באקשי. כל הזכויות שמורות לשונאים.</p>
-        <p class="mt-2">האתר נבנה מתוך עצבים טהורים וחוסר סבלנות כללי.</p>
-    </footer>
+    <!-- AUDIO MOCKUP (Silent by default) -->
+    <div id="alarm" class="fixed bottom-10 right-10 toxic-alert px-6 py-3 rounded-lg z-[200] hidden cursor-pointer" onclick="this.classList.add('hidden')">
+        <i class="fas fa-radiation-alt ml-2"></i> התראת ארי קרובה!
+    </div>
 
     <script>
         let rageLevel = 88;
+        let isAdmin = false;
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + 
+                            now.getMinutes().toString().padStart(2, '0') + ":" + 
+                            now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('liveTime').innerText = "SYSTEM_TIME: " + timeStr;
+        }
+        setInterval(updateTime, 1000);
 
         function showPage(pageId) {
-            // הסתרת כל הדפים
             document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
-            // הצגת הדף המבוקש
             document.getElementById('page-' + pageId).classList.remove('hidden');
+            window.scrollTo(0, 0);
             
-            // עדכון כפתורי ניווט
-            document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
-            // ניתן להוסיף לוגיקה לסימון הכפתור הפעיל
+            // Update Active Nav
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('text-red-500', 'red-glow'));
         }
 
         function updateRage(amount) {
             rageLevel = Math.min(100, Math.max(0, rageLevel + amount));
-            document.getElementById('rageBar').style.width = rageLevel + '%';
-            document.getElementById('ragePercent').innerText = rageLevel + '%';
+            const bar = document.getElementById('rageBar');
+            const num = document.getElementById('rageNum');
             
-            if(rageLevel > 95) {
-                document.getElementById('ragePercent').classList.add('animate-bounce');
-                document.body.style.backgroundColor = '#1a0000';
+            bar.style.width = rageLevel + '%';
+            num.innerText = rageLevel + '%';
+
+            if(rageLevel >= 100) {
+                document.getElementById('alarm').classList.remove('hidden');
+                num.classList.add('animate-bounce');
+                document.body.style.boxShadow = "inset 0 0 100px rgba(255,0,0,0.5)";
             } else {
-                document.getElementById('ragePercent').classList.remove('animate-bounce');
-                document.body.style.backgroundColor = '#050505';
+                num.classList.remove('animate-bounce');
+                document.body.style.boxShadow = "none";
             }
         }
 
-        function addComment() {
-            const name = document.getElementById('userName').value || "אנונימי זועם";
-            const text = document.getElementById('commentText').value;
-            
-            if(!text) return;
+        function loginAdmin() {
+            const pass = document.getElementById('adminPass').value;
+            if(pass === "1234") {
+                isAdmin = true;
+                document.getElementById('admin-login').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+            } else {
+                alert("קוד שגוי! אל תנסה להיות ארי ולהידחף לאן שלא הזמינו אותך.");
+            }
+        }
 
-            const list = document.getElementById('commentList');
-            const newComment = document.createElement('div');
-            newComment.className = "border-r-4 border-red-600 bg-zinc-800/50 p-4 rounded-lg transform scale-95 opacity-0 transition-all duration-300";
-            newComment.innerHTML = `
-                <div class="flex justify-between mb-2">
-                    <span class="font-bold text-red-400">${name}</span>
-                    <span class="text-xs text-zinc-500">ממש עכשיו</span>
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('admin-login').classList.remove('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+        }
+
+        function saveAdminStats() {
+            const intrude = document.getElementById('edit-intrude').value;
+            const status = document.getElementById('edit-status').value;
+            
+            document.getElementById('stat-intrude').innerText = intrude;
+            document.getElementById('rageStatusText').innerText = status;
+            
+            alert("הנתונים עודכנו. השנאה הופצה בהצלחה.");
+        }
+
+        function addNewCrime() {
+            const title = document.getElementById('newCrimeTitle').value;
+            const body = document.getElementById('newCrimeBody').value;
+            
+            if(!title || !body) return;
+
+            const list = document.getElementById('crimesList');
+            const card = document.createElement('div');
+            card.className = "glass p-8 rounded-3xl border-r-8 border-red-600 hover:bg-zinc-900/50 transition-all opacity-0 translate-y-10";
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-red-500 font-mono">#NEW-CRIME</span>
+                    <span class="bg-red-600 text-white px-3 py-1 rounded text-xs font-bold italic underline">עודכן ע"י אדמין</span>
                 </div>
-                <p class="text-sm">${text}</p>
+                <h3 class="text-2xl font-black mb-4">${title}</h3>
+                <p class="text-zinc-400 leading-relaxed mb-6">${body}</p>
+                <div class="flex items-center gap-4 text-xs text-zinc-600">
+                    <span><i class="fas fa-history ml-1"></i> פשע טרי מהתנור</span>
+                </div>
             `;
             
-            list.prepend(newComment);
+            list.prepend(card);
             setTimeout(() => {
-                newComment.classList.remove('scale-95', 'opacity-0');
-            }, 10);
+                card.classList.remove('opacity-0', 'translate-y-10');
+            }, 100);
 
-            document.getElementById('commentText').value = "";
-            updateRage(2); // כל תגובה מעלה את העצבים
+            document.getElementById('newCrimeTitle').value = "";
+            document.getElementById('newCrimeBody').value = "";
+            showPage('crimes');
         }
 
-        // אפקט כניסה קטן
+        // Random Hate Notifications
+        const insults = [
+            "ארי בדיוק חנה על מדרכה.",
+            "ארי שלח הודעה קולית של 4 דקות.",
+            "ארי הזמין את עצמו לטיול שנתי של שכבה אחרת.",
+            "ארי אמר שהוא מבין ביין למרות שהוא שותה תירוש.",
+            "ארי לא רץ, הוא באמת רק זורק עכשיו."
+        ];
+
+        function showRandomInsult() {
+            if(Math.random() > 0.7) {
+                const toast = document.createElement('div');
+                toast.className = "fixed bottom-4 left-4 glass p-4 rounded-xl text-xs border-l-4 border-red-600 z-[300] page-transition";
+                toast.innerHTML = `<i class="fas fa-info-circle ml-2 text-red-500"></i> ${insults[Math.floor(Math.random()*insults.length)]}`;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 4000);
+            }
+        }
+        setInterval(showRandomInsult, 10000);
+
         window.onload = () => {
-            console.log("Anti-Ari System Initialized.");
-            // התחלה בדף הבית
-            showPage('home');
-        }
+            console.log("Anti-Ari Network Online. Targeting: Ari Kubo Bakshi.");
+            updateTime();
+        };
     </script>
 </body>
 </html>
